@@ -21,9 +21,10 @@ print("-" * 50 + " librerías, colores y carga de datos " + "-" * 50)
 dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo']
 meses_es = {1: 'Ene', 2: 'Feb', 3: 'Mar', 4: 'Abr', 5: 'May', 6: 'Jun',
             7: 'Jul', 8: 'Ago', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dic'}
-c_lateral = "#4338ca"  
-c_activo = "#8b5cf6"   
-c_fondo = "#f3f4f6"    
+
+c_lateral = "#070064"  
+c_activo = "#2563eb"   
+c_fondo = "#f1f5f9"    
 c_texto = "#ffffff"    
 c_kpi = ["#06b6d4", "#10b981", "#f59e0b", "#ec4899"]
 
@@ -251,9 +252,10 @@ lateral = tk.Frame(ventana, bg=c_lateral, width=210)
 lateral.pack(side='left', fill='y')
 lateral.pack_propagate(False)
 tk.Label(lateral, text='ESFOT\nLearning', bg=c_lateral, fg='white',
-        font=('Segoe UI', 18, 'bold')).pack(pady=(25, 5))
-tk.Label(lateral, text='Balanced Scorecard 2025', bg=c_lateral, fg='#778da9',
-        font=('Segoe UI', 9)).pack(pady=(0, 25))
+         font=('Segoe UI', 18, 'bold')).pack(pady=(25, 5))
+# Se cambió el color del subtítulo a un celeste claro para que resalte
+tk.Label(lateral, text='Balanced Scorecard 2025', bg=c_lateral, fg='#93c5fd',
+         font=('Segoe UI', 9)).pack(pady=(0, 25))
 
 botones = {}
 for nombre in ['Resumen general', 'Ingresos', 'Usuarios', 'Retención', 'Análisis', 'Datos']:
@@ -262,16 +264,19 @@ for nombre in ['Resumen general', 'Ingresos', 'Usuarios', 'Retención', 'Anális
                                 font=('Segoe UI', 11), cursor='hand2', command=lambda n=nombre: mostrar(n))
     botones[nombre].pack(fill='x', pady=1, ipady=6)
 
-tk.Label(lateral, text='Rango de meses', bg=c_lateral, fg='#778da9', font=('Segoe UI', 9)).pack(pady=(30, 4))
+tk.Label(lateral, text='Rango de meses', bg=c_lateral, fg='#93c5fd', font=('Segoe UI', 9)).pack(pady=(30, 4))
 cb_desde = ttk.Combobox(lateral, state='readonly', width=10)
 cb_desde.pack()
-tk.Label(lateral, text='hasta', bg=c_lateral, fg='#778da9', font=('Segoe UI', 8)).pack(pady=2)
+tk.Label(lateral, text='hasta', bg=c_lateral, fg='#93c5fd', font=('Segoe UI', 8)).pack(pady=2)
 cb_hasta = ttk.Combobox(lateral, state='readonly', width=10)
 cb_hasta.pack()
-tk.Button(lateral, text='Aplicar filtro', bg='#2a9d8f', fg='white', relief='flat', font=('Segoe UI', 10, 'bold'),
-        cursor='hand2', command=actualizar).pack(pady=(14, 6), ipadx=12, ipady=3)
-tk.Button(lateral, text='Cargar otro CSV', bg=c_activo, fg='white', relief='flat', font=('Segoe UI', 9),
-        cursor='hand2', command=abrir_csv).pack(ipadx=8, ipady=2)
+
+# Botón de filtro cambiado a Azul Oscuro
+tk.Button(lateral, text='Aplicar filtro', bg='#1d4ed8', fg='white', relief='flat', font=('Segoe UI', 10, 'bold'),
+          cursor='hand2', command=actualizar).pack(pady=(14, 6), ipadx=12, ipady=3)
+# Botón de cargar CSV cambiado a Azul Medio
+tk.Button(lateral, text='Cargar otro CSV', bg='#3b82f6', fg='white', relief='flat', font=('Segoe UI', 9),
+          cursor='hand2', command=abrir_csv).pack(ipadx=8, ipady=2)
 
 contenido = tk.Frame(ventana, bg=c_fondo)
 contenido.pack(side='left', fill='both', expand=True, padx=10, pady=10)
