@@ -5,8 +5,10 @@
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+
 import numpy as np
 import pandas as pd
+
 import matplotlib
 matplotlib.use('TkAgg')
 from matplotlib.figure import Figure
@@ -19,11 +21,11 @@ print("-" * 50 + " librerías, colores y carga de datos " + "-" * 50)
 dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo']
 meses_es = {1: 'Ene', 2: 'Feb', 3: 'Mar', 4: 'Abr', 5: 'May', 6: 'Jun',
             7: 'Jul', 8: 'Ago', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dic'}
-c_lateral = "#5863ff"
-c_activo = "#59b9e0"
-c_fondo = '#f1f5f9'
-c_texto = '#e0e1dd'
-c_kpi = ["#32b0a2", "#a2fb2d", "#ecce38", "#e751ae"]
+c_lateral = "#4338ca"  
+c_activo = "#8b5cf6"   
+c_fondo = "#f3f4f6"    
+c_texto = "#ffffff"    
+c_kpi = ["#06b6d4", "#10b981", "#f59e0b", "#ec4899"]
 
 def cargar_datos(ruta):
     df_csv = pd.read_csv(ruta, parse_dates=['Fecha'])
@@ -236,3 +238,72 @@ def abrir_csv(ruta=None):
     cb_desde.set(etiquetas[0])
     cb_hasta.set(etiquetas[-1])
     actualizar()
+
+print("-" * 50 + "ventana, menú lateral, contenido e inicio " + "-" * 50)
+
+ventana = tk.Tk()
+ventana.title('ESFOT Learning - Panel de control')
+ventana.geometry('1320x800')
+ventana.configure(bg=c_fondo)
+datos = {'seccion': 'Resumen general'}
+
+lateral = tk.Frame(ventana, bg=c_lateral, width=210)
+lateral.pack(side='left', fill='y')
+lateral.pack_propagate(False)
+tk.Label(lateral, text='ESFOT\nLearning', bg=c_lateral, fg='white',
+        font=('Segoe UI', 18, 'bold')).pack(pady=(25, 5))
+tk.Label(lateral, text='Balanced Scorecard 2025', bg=c_lateral, fg='#778da9',
+        font=('Segoe UI', 9)).pack(pady=(0, 25))
+
+botones = {}
+for nombre in ['Resumen general', 'Ingresos', 'Usuarios', 'Retención', 'Análisis', 'Datos']:
+    botones[nombre] = tk.Button(lateral, text=nombre, anchor='w', padx=22, bg=c_lateral, fg=c_texto,
+                                activebackground=c_activo, activeforeground='white', relief='flat',
+                                font=('Segoe UI', 11), cursor='hand2', command=lambda n=nombre: mostrar(n))
+    botones[nombre].pack(fill='x', pady=1, ipady=6)
+
+tk.Label(lateral, text='Rango de meses', bg=c_lateral, fg='#778da9', font=('Segoe UI', 9)).pack(pady=(30, 4))
+cb_desde = ttk.Combobox(lateral, state='readonly', width=10)
+cb_desde.pack()
+tk.Label(lateral, text='hasta', bg=c_lateral, fg='#778da9', font=('Segoe UI', 8)).pack(pady=2)
+cb_hasta = ttk.Combobox(lateral, state='readonly', width=10)
+cb_hasta.pack()
+tk.Button(lateral, text='Aplicar filtro', bg='#2a9d8f', fg='white', relief='flat', font=('Segoe UI', 10, 'bold'),
+        cursor='hand2', command=actualizar).pack(pady=(14, 6), ipadx=12, ipady=3)
+tk.Button(lateral, text='Cargar otro CSV', bg=c_activo, fg='white', relief='flat', font=('Segoe UI', 9),
+        cursor='hand2', command=abrir_csv).pack(ipadx=8, ipady=2)
+
+contenido = tk.Frame(ventana, bg=c_fondo)
+contenido.pack(side='left', fill='both', expand=True, padx=10, pady=10)
+
+frame_kpi = tk.Frame(contenido, bg=c_fondo)
+frame_kpi.pack(fill='x', pady=(0, 10))
+
+panel_graficos = tk.Frame(contenido, bg='white')
+fig = Figure(figsize=(11, 6), dpi=100)
+canvas = FigureCanvasTkAgg(fig, master=panel_graficos)
+canvas.get_tk_widget().pack(fill='both', expand=True)
+NavigationToolbar2Tk(canvas, panel_graficos).pack(side='bottom', fill='x')
+
+panel_analisis = tk.Frame(contenido, bg='white')
+texto_analisis = tk.Text(panel_analisis, wrap='word', font=('Consolas', 12), bd=0, padx=20, pady=15)
+texto_analisis.pack(fill='both', expand=True)
+
+panel_datos = tk.Frame(contenido, bg='white')
+columnas = ['Mes', 'Usuarios activos', 'Nuevos usuarios', 'Retención', 'Ingresos']
+tabla = ttk.Treeview(panel_datos, columns=columnas, show='headings')
+for c in columnas:
+    tabla.heading(c, text=c)
+    tabla.column(c, width=140)
+    
+scroll_y = ttk.Scrollbar(panel_datos, orient='vertical', command=tabla.yview)
+tabla.configure(yscrollcommand=scroll_y.set)
+scroll_y.pack(side='right', fill='y')
+tabla.pack(fill='both', expand=True)
+
+try:
+    abrir_csv('data/ESFOT_LEARNING_2025.csv')
+except FileNotFoundError:
+    abrir_csv()
+
+ventana.mainloop()
