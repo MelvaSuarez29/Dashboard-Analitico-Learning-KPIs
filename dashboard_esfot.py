@@ -14,7 +14,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 import seaborn as sns
 
 
-print(f"{'-'*50} librerías, colores y carga de datos {'-'*50}")
+print("-" * 50 + " librerías, colores y carga de datos " + "-" * 50)
 
 dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo']
 meses_es = {1: 'Ene', 2: 'Feb', 3: 'Mar', 4: 'Abr', 5: 'May', 6: 'Jun',
@@ -39,7 +39,8 @@ def cargar_datos(ruta):
     return df_csv, resumen_men
 
 def calcular_kpis(df_f):
-    return [('USUARIOS ACTIVOS (último día)', f"{int(df_f['Usuarios_Activos'].iloc[-1]):,}"),
+    df_ordenado = df_f.sort_values('Fecha')
+    return [('USUARIOS ACTIVOS (último día)', f"{int(df_ordenado['Usuarios_Activos'].iloc[-1]):,}"),
             ('NUEVOS USUARIOS (total)', f"{int(df_f['Nuevos_Usuarios'].sum()):,}"),
             ('RETENCIÓN PROMEDIO', f"{df_f['Tasa_Retencion'].mean():.1%}"),
             ('INGRESOS ACUMULADOS', f"$ {df_f['Ingresos'].sum():,.0f}")
@@ -123,7 +124,6 @@ def g_hist(ax, df_f, res_f):
     ax.set_title('Retención diaria (histograma)', fontsize=10, fontweight='bold')
 
 def g_pastel(ax, df_f, res_f):
-    
     df_f_copia = df_f.copy()
     df_f_copia['Trimestre'] = 'T' + df_f_copia['Fecha'].dt.quarter.astype(str)
     por_trim = df_f_copia.groupby('Trimestre')['Ingresos'].sum()
@@ -146,7 +146,7 @@ def g_boxplot(ax, df_f, res_f):
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, fontsize=8)
     ax.set_title('Retención por mes (boxplot)', fontsize=10, fontweight='bold')
 
-print(f"{'-'*50} secciones del menú, filtro y carga del CSV {'-'*50}")
+print("-" * 50 + " secciones del menú, filtro y carga del CSV " + "-" * 50)
 
 def dibujar_seccion(fig, seccion, df_f, res_f):
     fig.clear()
@@ -157,8 +157,8 @@ def dibujar_seccion(fig, seccion, df_f, res_f):
             g(a, df_f, res_f)
     else:
         pares = {'Ingresos': [g_barras, g_pastel],
-                 'Usuarios': [g_lineas, g_area],
-                 'Retención': [g_hist, g_boxplot]}
+                'Usuarios': [g_lineas, g_area],
+                'Retención': [g_hist, g_boxplot]}
         ax = fig.subplots(1, 2)
         for a, g in zip(ax, pares[seccion]):
             g(a, df_f, res_f)
@@ -211,7 +211,6 @@ def mostrar(seccion):
             if len(res_f) >= 3:
                 dibujar_seccion(fig, seccion, df_f, res_f)
             else:
-                # Corrección aplicada: limpia el gráfico si hay menos de 3 meses
                 fig.clear()
                 ax = fig.subplots()
                 ax.text(0.5, 0.5, 'Selecciona al menos 3 meses\npara visualizar los gráficos', 
