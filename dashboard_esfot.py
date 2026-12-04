@@ -19,14 +19,14 @@ import seaborn as sns
 print("-" * 50 + " librerías, colores y carga de datos " + "-" * 50)
 
 dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo']
-meses_es = {1: 'Ene', 2: 'Feb', 3: 'Mar', 4: 'Abr', 5: 'May', 6: 'Jun',
-            7: 'Jul', 8: 'Ago', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dic'}
+meses_es = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio',
+            7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'}
 
 c_lateral = "#070064"  
 c_activo = "#2563eb"   
 c_fondo = "#f1f5f9"    
 c_texto = "#ffffff"    
-c_kpi = ["#06b6d4", "#10b981", "#f59e0b", "#ec4899"]
+c_kpi = ["#40c1f0", "#2cecac", "#f9a20c", "#ff1e8e"]
 
 def cargar_datos(ruta):
     df_csv = pd.read_csv(ruta, parse_dates=['Fecha'])
@@ -108,11 +108,11 @@ def g_barras(ax, df_f, res_f):
 
 def g_lineas(ax, df_f, res_f):
     ax.plot(df_f['Fecha'], df_f['Usuarios_Activos'].rolling(7).mean(), 
-            color="#247c31", label='Activos (media 7d)')
+            color="#24e841", label='Activos (media 7d)')
     
     eje2 = ax.twinx()
     eje2.plot(df_f['Fecha'], df_f['Nuevos_Usuarios'].rolling(7).mean(), 
-            color="#ef8543", label='Nuevos (media 7d)')
+            color="#c9f226", label='Nuevos (media 7d)')
     eje2.grid(False)
 
     ax.set_title('Usuarios activos y nuevos (líneas)', fontsize=10, fontweight='bold')
@@ -122,7 +122,7 @@ def g_lineas(ax, df_f, res_f):
     ax.tick_params(axis='x', rotation=30, labelsize=8)
 
 def g_hist(ax, df_f, res_f):
-    ax.hist(df_f['Tasa_Retencion'], bins=12, color='#8338ec', edgecolor='white')
+    ax.hist(df_f['Tasa_Retencion'], bins=12, color="#b61cca", edgecolor='white')
     ax.axvline(df_f['Tasa_Retencion'].mean(), color='red', ls='--', lw=1)
     ax.set_title('Retención diaria (histograma)', fontsize=10, fontweight='bold')
 
@@ -136,8 +136,8 @@ def g_pastel(ax, df_f, res_f):
     ax.set_title('Ingresos por trimestre (pastel)', fontsize=10, fontweight='bold')
 
 def g_area(ax, df_f, res_f):
-    ax.fill_between(range(len(res_f)), res_f['Nuevos_Usuarios'], color='#52b788', alpha=0.7)
-    ax.plot(range(len(res_f)), res_f['Nuevos_Usuarios'], color='#1b4332')
+    ax.fill_between(range(len(res_f)), res_f['Nuevos_Usuarios'], color="#0a9bbc", alpha=0.7)
+    ax.plot(range(len(res_f)), res_f['Nuevos_Usuarios'], color="#14b673")
     ax.set_title('Nuevos usuarios por mes (área)', fontsize=10, fontweight='bold')
     ax.set_xticks(range(len(res_f)))
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, fontsize=8)
@@ -243,7 +243,7 @@ def abrir_csv(ruta=None):
 print("-" * 50 + "ventana, menú lateral, contenido e inicio " + "-" * 50)
 
 ventana = tk.Tk()
-ventana.title('ESFOT Learning - Panel de control')
+ventana.title('ESFOT Learning - Panel de control        Melva P. Suarez C.')
 ventana.geometry('1320x800')
 ventana.configure(bg=c_fondo)
 datos = {'seccion': 'Resumen general'}
@@ -252,10 +252,10 @@ lateral = tk.Frame(ventana, bg=c_lateral, width=210)
 lateral.pack(side='left', fill='y')
 lateral.pack_propagate(False)
 tk.Label(lateral, text='ESFOT\nLearning', bg=c_lateral, fg='white',
-         font=('Segoe UI', 18, 'bold')).pack(pady=(25, 5))
-# Se cambió el color del subtítulo a un celeste claro para que resalte
+        font=('Segoe UI', 18, 'bold')).pack(pady=(25, 5))
+
 tk.Label(lateral, text='Balanced Scorecard 2025', bg=c_lateral, fg='#93c5fd',
-         font=('Segoe UI', 9)).pack(pady=(0, 25))
+        font=('Segoe UI', 9)).pack(pady=(0, 25))
 
 botones = {}
 for nombre in ['Resumen general', 'Ingresos', 'Usuarios', 'Retención', 'Análisis', 'Datos']:
@@ -271,12 +271,12 @@ tk.Label(lateral, text='hasta', bg=c_lateral, fg='#93c5fd', font=('Segoe UI', 8)
 cb_hasta = ttk.Combobox(lateral, state='readonly', width=10)
 cb_hasta.pack()
 
-# Botón de filtro cambiado a Azul Oscuro
+
 tk.Button(lateral, text='Aplicar filtro', bg='#1d4ed8', fg='white', relief='flat', font=('Segoe UI', 10, 'bold'),
-          cursor='hand2', command=actualizar).pack(pady=(14, 6), ipadx=12, ipady=3)
-# Botón de cargar CSV cambiado a Azul Medio
+        cursor='hand2', command=actualizar).pack(pady=(14, 6), ipadx=12, ipady=3)
+
 tk.Button(lateral, text='Cargar otro CSV', bg='#3b82f6', fg='white', relief='flat', font=('Segoe UI', 9),
-          cursor='hand2', command=abrir_csv).pack(ipadx=8, ipady=2)
+        cursor='hand2', command=abrir_csv).pack(ipadx=8, ipady=2)
 
 contenido = tk.Frame(ventana, bg=c_fondo)
 contenido.pack(side='left', fill='both', expand=True, padx=10, pady=10)
