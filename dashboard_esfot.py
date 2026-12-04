@@ -145,3 +145,95 @@ def g_boxplot(ax, df_f, res_f):
     ax.set_xticks(range(1, len(res_f) + 1))
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, fontsize=8)
     ax.set_title('Retención por mes (boxplot)', fontsize=10, fontweight='bold')
+
+print(f"{'-'*50} secciones del menú, filtro y carga del CSV {'-'*50}")
+
+def dibujar_seccion(fig, seccion, df_f, res_f):
+    fig.clear()
+    sns.set_theme(style='whitegrid')
+    if seccion == 'Resumen general':
+        ax = fig.subplots(2, 3).flatten()
+        for a, g in zip(ax, [g_barras, g_lineas, g_hist, g_pastel, g_area, g_boxplot]):
+            g(a, df_f, res_f)
+    else:
+        pares = {'Ingresos': [g_barras, g_pastel],
+                 'Usuarios': [g_lineas, g_area],
+                 'Retención': [g_hist, g_boxplot]}
+        ax = fig.subplots(1, 2)
+        for a, g in zip(ax, pares[seccion]):
+            g(a, df_f, res_f)
+    fig.tight_layout()
+
+def filtrar_meses():
+    etiquetas = list(datos['resumen']['Etiqueta'])
+    a, b = sorted((etiquetas.index(cb_desde.get()), etiquetas.index(cb_hasta.get())))
+    res_f = datos['resumen'].iloc[a:b + 1].reset_index(drop=True)
+    df_f = datos['df'][datos['df']['Mes'].isin(res_f['Mes'])].reset_index(drop=True)
+    return df_f, res_f
+
+def actualizar():
+    if 'df' not in datos:
+        return
+    df_f, res_f = filtrar_meses()
+
+    for w in frame_kpi.winfo_children():
+        w.destroy()
+    for (titulo, valor), color in zip(calcular_kpis(df_f), c_kpi):
+        tarjeta = tk.Frame(frame_kpi, bg='white')
+        tarjeta.pack(side='left', expand=True, fill='x', padx=6)
+        tk.Frame(tarjeta, bg=color, height=5).pack(fill='x')
+        tk.Label(tarjeta, text=titulo, bg='white', fg='#6c757d', font=('Segoe UI', 8, 'bold')).pack(pady=(8, 0))
+        tk.Label(tarjeta, text=valor, bg='white', fg='#1b263b', font=('Segoe UI', 20, 'bold')).pack(pady=(0, 8))
+
+    texto_analisis.delete('1.0', 'end')
+    texto_analisis.insert('end', generar_analisis(df_f, res_f))
+
+    tabla.delete(*tabla.get_children())
+    for _, f in res_f.iterrows():
+        tabla.insert('', 'end', values=[f['Etiqueta'], f"{f['Usuarios_Activos']:.0f}", f"{f['Nuevos_Usuarios']:.0f}",
+                                        f"{f['Tasa_Retencion']:.1%}", f"{f['Ingresos']:,.0f}"])
+    mostrar(datos['seccion'])
+
+def mostrar(seccion):
+    datos['seccion'] = seccion
+    for nombre, boton in botones.items():
+        boton.config(bg=c_activo if nombre == seccion else c_lateral)
+    for panel in (panel_graficos, panel_analisis, panel_datos):
+        panel.pack_forget()
+    if seccion == 'Análisis':
+        panel_analisis.pack(fill='both', expand=True)
+    elif seccion == 'Datos':
+        panel_datos.pack(fill='both', expand=True)
+    else:
+        panel_graficos.pack(fill='both', expand=True)
+        if 'df' in datos:
+            df_f, res_f = filtrar_meses()
+            if len(res_f) >= 3:
+                dibujar_seccion(fig, seccion, df_f, res_f)
+            else:
+                # Corrección aplicada: limpia el gráfico si hay menos de 3 meses
+                fig.clear()
+                ax = fig.subplots()
+                ax.text(0.5, 0.5, 'Selecciona al menos 3 meses\npara visualizar los gráficos', 
+                        ha='center', va='center', fontsize=12, color='gray')
+                ax.axis('off')
+            canvas.draw()
+
+def abrir_csv(ruta=None):
+    if ruta is None:
+        ruta = filedialog.askopenfilename(filetypes=[('CSV', '*.csv'), ('Todos', '*.*')])
+    if not ruta:
+        return
+    try:
+        df_csv, resumen_men = cargar_datos(ruta)
+    except Exception as e:
+        messagebox.showerror('Error al cargar el archivo', str(e))
+        return
+    datos['df'] = df_csv
+    datos['resumen'] = resumen_men
+    etiquetas = list(resumen_men['Etiqueta'])
+    cb_desde['values'] = etiquetas
+    cb_hasta['values'] = etiquetas
+    cb_desde.set(etiquetas[0])
+    cb_hasta.set(etiquetas[-1])
+    actualizar()
