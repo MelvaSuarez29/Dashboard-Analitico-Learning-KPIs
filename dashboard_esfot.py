@@ -57,27 +57,35 @@ def calcular_kpis(df_f):
 def generar_analisis(df_f, res_f):
     if len(res_f) < 3:
         return 'Selecciona al menos 3 meses para generar el análisis.'
+    
     texto = []
     i = res_f['Ingresos'].idxmax()
     texto.append(f"1) MES CON MAYORES INGRESOS\n   {res_f.loc[i, 'Etiqueta']}: ${res_f.loc[i, 'Ingresos']:,.0f} "
                 f"({res_f.loc[i, 'Ingresos'] / res_f['Ingresos'].mean() - 1:+.1%} sobre el promedio mensual).")
+    
     crec = res_f['Usuarios_Activos'].pct_change()
     j = crec.idxmax()
     k = res_f['Nuevos_Usuarios'].idxmax()
+
     texto.append(f"\n2) MES CON MAYOR CRECIMIENTO DE USUARIOS\n   Usuarios activos: {res_f.loc[j, 'Etiqueta']} "
                 f"({crec[j]:+.1%} frente al mes anterior).\n   Más nuevos usuarios: "
                 f"{res_f.loc[k, 'Etiqueta']} ({int(res_f.loc[k, 'Nuevos_Usuarios']):,} altas).")
+    
     r = df_f['Usuarios_Activos'].corr(df_f['Ingresos'])
     
     fuerza = ('muy fuerte' if abs(r) >= 0.8 else 'fuerte' if abs(r) >= 0.6
             else 'moderada' if abs(r) >= 0.4 else 'débil')
+    
     texto.append(f"\n3) RELACIÓN USUARIOS ACTIVOS - INGRESOS\n   r = {r:.3f} (relación {fuerza} y "
                  f"{'positiva' if r > 0 else 'negativa'}; R² = {r * r:.1%}). Correlación no implica causalidad.")
+    
     pend = np.polyfit(np.arange(len(res_f)), res_f['Tasa_Retencion'], 1)[0]
     tendencia = 'MEJORÓ' if pend > 0.0005 else 'EMPEORÓ' if pend < -0.0005 else 'se mantuvo ESTABLE'
+    
     texto.append(f"\n4) EVOLUCIÓN DE LA RETENCIÓN\n   La retención {tendencia} "
                  f"(tendencia de {pend * 100:+.2f} puntos porcentuales por mes).")
     ing_dia = df_f.groupby('DiaSemana')['Ingresos'].mean()
+
     texto.append(f"\nHALLAZGO ADICIONAL (patrón semanal)\n   Mejor día: {dias[ing_dia.idxmax()]} "
                 f"(${ing_dia.max():,.0f} promedio); peor día: {dias[ing_dia.idxmin()]} (${ing_dia.min():,.0f}).")
     texto.append('\n5) RECOMENDACIONES A LA GERENCIA')
@@ -96,6 +104,7 @@ def generar_analisis(df_f, res_f):
     return '\n'.join(texto)
 
 def degradado(ax, extension, color_abajo, color_arriba, recorte, transformacion=None):
+
     mapa = LinearSegmentedColormap.from_list('deg', [color_abajo, color_arriba])
     imagen = ax.imshow(np.linspace(0, 1, 64).reshape(-1, 1), extent=extension, origin='lower',
                     aspect='auto', cmap=mapa, zorder=2)
@@ -105,38 +114,43 @@ def degradado(ax, extension, color_abajo, color_arriba, recorte, transformacion=
         imagen.set_clip_path(recorte, transformacion)
 
 def g_barras(ax, df_f, res_f):
+
     barras = ax.bar(range(len(res_f)), res_f['Ingresos'], color='none', width=0.7)
     for b in barras:
         degradado(ax, [b.get_x(), b.get_x() + b.get_width(), 0, b.get_height()], '#5a45b0', '#3b82d6', b)
     ax.set_xlim(-0.6, len(res_f) - 0.4)
     ax.set_ylim(0, res_f['Ingresos'].max() * 1.08)
-    ax.set_title('Ingresos por mes (barras)', fontsize=10, fontweight='bold')
+    ax.set_title('Ingresos por mes \nGráfico: barras', fontsize=10, fontweight='bold')
     ax.set_xticks(range(len(res_f)))
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, ha='right', fontsize=8)
 
 def g_lineas(ax, df_f, res_f):
-    ax.plot(df_f['Fecha'], df_f['Usuarios_Activos'].rolling(7).mean(), color="#f67307", lw=1.8, label='Activos (media 7d)')
+
+    ax.plot(df_f['Fecha'], df_f['Usuarios_Activos'].rolling(7).mean(), 
+            color="#4702a1", lw=1.2, label='Activos (media 7d)')
     eje2 = ax.twinx()
-    eje2.plot(df_f['Fecha'], df_f['Nuevos_Usuarios'].rolling(7).mean(), color="#e69509", lw=1.8, label='Nuevos (media 7d)')
+    eje2.plot(df_f['Fecha'], df_f['Nuevos_Usuarios'].rolling(7).mean(), 
+            color="#4c82ff", lw=1.1, label='Nuevos (media 7d)')
+    
     eje2.grid(False)
-    ax.set_title('Usuarios activos y nuevos (líneas)', fontsize=10, fontweight='bold')
+    ax.set_title('Usuarios activos y nuevos \nGráfico: líneas', fontsize=10, fontweight='bold')
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = eje2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, fontsize=8, loc='upper left')
     ax.tick_params(axis='x', rotation=30, labelsize=8)
 
 def g_hist(ax, df_f, res_f):
-    ax.hist(df_f['Tasa_Retencion'], bins=12, color='#2b9a9a', edgecolor='white')
-    ax.axvline(df_f['Tasa_Retencion'].mean(), color='#1d3a8a', ls='--', lw=1.2)
-    ax.set_title('Retención diaria (histograma)', fontsize=10, fontweight='bold')
+    ax.hist(df_f['Tasa_Retencion'], bins=12, color="#7093F3", edgecolor='white')
+    ax.axvline(df_f['Tasa_Retencion'].mean(), color="#E77D04", ls='--', lw=1.2)
+    ax.set_title('Retención diaria \nGráfico: histograma', fontsize=10, fontweight='bold')
 
 print("-" * 50 + " secciones del menú, filtro y carga del CSV " + "-" * 50)
 
 def g_pastel(ax, df_f, res_f):
     por_trim = df_f.groupby('T' + df_f['Fecha'].dt.quarter.astype(str))['Ingresos'].sum()
-    ax.pie(por_trim, labels=por_trim.index, autopct='%1.1f%%', pctdistance=0.78, textprops={'fontsize': 9},
-        colors=sns.color_palette('viridis', len(por_trim)), wedgeprops={'width': 0.45, 'edgecolor': 'white'})
-    ax.set_title('Ingresos por trimestre (pastel)', fontsize=10, fontweight='bold')
+    ax.pie(por_trim, labels=por_trim.index, autopct='%1.2f%%', pctdistance=0.70, textprops={'fontsize': 10},
+        colors=sns.color_palette('Paired', len(por_trim)), wedgeprops={'width': 0.45, 'edgecolor': 'white'})
+    ax.set_title('Ingresos por trimestre \nGráfico: pastel', fontsize=12, fontweight='bold')
 
 def g_area(ax, df_f, res_f):
     x = range(len(res_f))
@@ -144,22 +158,23 @@ def g_area(ax, df_f, res_f):
     degradado(ax, [0, len(res_f) - 1, 0, res_f['Nuevos_Usuarios'].max()], '#3a9bbf', '#5ec27a', area.get_paths()[0], ax.transData)
     ax.set_xlim(0, len(res_f) - 1)
     ax.set_ylim(0, res_f['Nuevos_Usuarios'].max() * 1.05)
-    ax.set_title('Nuevos usuarios por mes (área)', fontsize=10, fontweight='bold')
+    ax.set_title('Nuevos usuarios por mes \nGráfico: área', fontsize=10, fontweight='bold')
     ax.set_xticks(x)
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, ha='right', fontsize=8)
 
 def g_boxplot(ax, df_f, res_f):
     ax.boxplot([g['Tasa_Retencion'].values for _, g in df_f.groupby('Mes')], patch_artist=True,
-            boxprops={'facecolor': '#4a72b8'}, medianprops={'color': '#e08a3c'})
+            boxprops={'facecolor': "#a3f994"}, medianprops={'color': "#091ce6e5"})
     ax.set_xticks(range(1, len(res_f) + 1))
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, ha='right', fontsize=8)
-    ax.set_title('Retención por mes (boxplot)', fontsize=10, fontweight='bold')
+    ax.set_title('Retención por mes \nGráfico: boxplot', fontsize=10, fontweight='bold')
 
 
 def dibujar_seccion(fig, seccion, df_f, res_f):
     fig.clear()
-    sns.set_theme(style='whitegrid', rc={'figure.facecolor': c_fondo, 'axes.facecolor': '#f7f9fc'})
+    sns.set_theme(style='whitegrid', rc={'figure.facecolor': c_fondo, 'axes.facecolor': "#ffffffff"})
     fig.set_facecolor(c_fondo)
+
     if seccion == 'Resumen general':
         ax = fig.subplots(2, 3).flatten()
         for a, g in zip(ax, [g_barras, g_lineas, g_hist, g_pastel, g_area, g_boxplot]):
@@ -167,7 +182,9 @@ def dibujar_seccion(fig, seccion, df_f, res_f):
     else:
         pares = {'Ingresos': [g_barras, g_pastel],
                 'Usuarios': [g_lineas, g_area],
-                'Retención': [g_hist, g_boxplot]}
+                'Retención': [g_hist, g_boxplot]
+                }
+        
         ax = fig.subplots(1, 2)
         for a, g in zip(ax, pares[seccion]):
             g(a, df_f, res_f)
@@ -223,6 +240,7 @@ def mostrar(seccion):
                 canvas.draw()
 
 def abrir_csv(ruta=None):
+
     if ruta is None:
         ruta = filedialog.askopenfilename(filetypes=[('CSV', '*.csv'), ('Todos', '*.*')])
     if not ruta:
@@ -232,6 +250,7 @@ def abrir_csv(ruta=None):
     except Exception as e:
         messagebox.showerror('Error al cargar el archivo', str(e))
         return
+    
     datos['df'] = df_csv
     datos['resumen'] = resumen_men
     etiquetas = list(resumen_men['Etiqueta'])
@@ -252,6 +271,7 @@ datos = {'seccion': 'Resumen general'}
 lateral = tk.Frame(ventana, bg=c_lateral, width=215)
 lateral.pack(side='left', fill='y')
 lateral.pack_propagate(False)
+
 tk.Label(lateral, text='ESFOT\nLearning', bg=c_lateral, fg='white',
         font=('Segoe UI', 20, 'bold')).pack(pady=(30, 4))
 tk.Label(lateral, text='Balanced Scorecard 2025', bg=c_lateral, fg='#8d97b5',
@@ -267,14 +287,18 @@ for nombre in ['Resumen general', 'Ingresos', 'Usuarios', 'Retención', 'Anális
 
 filtro = tk.Frame(lateral, bg=c_panel, highlightthickness=1, highlightbackground=c_borde)
 filtro.pack(fill='x', padx=14, pady=(34, 0))
+
 tk.Label(filtro, text='Rango de meses', bg=c_panel, fg='white', font=('Segoe UI', 9)).pack(pady=(12, 4))
 cb_desde = ttk.Combobox(filtro, state='readonly', width=11)
 cb_desde.pack()
+
 tk.Label(filtro, text='hasta', bg=c_panel, fg='white', font=('Segoe UI', 9)).pack(pady=3)
 cb_hasta = ttk.Combobox(filtro, state='readonly', width=11)
 cb_hasta.pack()
+
 tk.Button(filtro, text='Aplicar filtro', bg=c_activo, fg='white', activebackground=c_brillo, relief='flat', bd=0,
         font=('Segoe UI', 11, 'bold'), cursor='hand2', command=actualizar).pack(pady=(14, 8), ipadx=14, ipady=4)
+
 tk.Button(filtro, text='Cargar otro CSV', bg=c_panel, fg=c_brillo, activebackground=c_borde, relief='flat', bd=0,
         highlightthickness=1, highlightbackground=c_activo, font=('Segoe UI', 9), cursor='hand2',
         command=abrir_csv).pack(pady=(0, 14), ipadx=8, ipady=2)
@@ -301,6 +325,7 @@ texto_analisis.pack(fill='both', expand=True)
 panel_datos = tk.Frame(contenido, bg='white')
 columnas = ['Mes', 'Usuarios activos', 'Nuevos usuarios', 'Retención', 'Ingresos']
 tabla = ttk.Treeview(panel_datos, columns=columnas, show='headings')
+
 for c in columnas:
     tabla.heading(c, text=c)
     tabla.column(c, width=140)
