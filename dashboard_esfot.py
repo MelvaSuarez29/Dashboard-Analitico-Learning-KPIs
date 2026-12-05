@@ -115,9 +115,9 @@ def g_barras(ax, df_f, res_f):
     ax.set_xticklabels(res_f['Etiqueta'], rotation=45, ha='right', fontsize=8)
 
 def g_lineas(ax, df_f, res_f):
-    ax.plot(df_f['Fecha'], df_f['Usuarios_Activos'].rolling(7).mean(), color='#1fa971', lw=1.8, label='Activos (media 7d)')
+    ax.plot(df_f['Fecha'], df_f['Usuarios_Activos'].rolling(7).mean(), color="#f67307", lw=1.8, label='Activos (media 7d)')
     eje2 = ax.twinx()
-    eje2.plot(df_f['Fecha'], df_f['Nuevos_Usuarios'].rolling(7).mean(), color='#c5e01a', lw=1.8, label='Nuevos (media 7d)')
+    eje2.plot(df_f['Fecha'], df_f['Nuevos_Usuarios'].rolling(7).mean(), color="#e69509", lw=1.8, label='Nuevos (media 7d)')
     eje2.grid(False)
     ax.set_title('Usuarios activos y nuevos (líneas)', fontsize=10, fontweight='bold')
     h1, l1 = ax.get_legend_handles_labels()
@@ -244,7 +244,7 @@ def abrir_csv(ruta=None):
 print("-" * 50 + " diseño de la ventana principal y ejecución " + "-" * 50)
 
 ventana = tk.Tk()
-ventana.title('ESFOT Learning - Panel de control')
+ventana.title('ESFOT Learning - Panel de control MS')
 ventana.geometry('1350x790')
 ventana.configure(bg=c_fondo)
 datos = {'seccion': 'Resumen general'}
@@ -278,6 +278,9 @@ tk.Button(filtro, text='Aplicar filtro', bg=c_activo, fg='white', activebackgrou
 tk.Button(filtro, text='Cargar otro CSV', bg=c_panel, fg=c_brillo, activebackground=c_borde, relief='flat', bd=0,
         highlightthickness=1, highlightbackground=c_activo, font=('Segoe UI', 9), cursor='hand2',
         command=abrir_csv).pack(pady=(0, 14), ipadx=8, ipady=2)
+
+tk.Label(lateral, text='Autor: Melva Suárez', bg=c_lateral, fg='#8d97b5', 
+        font=('Segoe UI', 10)).pack(side='bottom', pady=20)
 
 contenido = tk.Frame(ventana, bg=c_fondo)
 contenido.pack(side='left', fill='both', expand=True, padx=14, pady=14)
